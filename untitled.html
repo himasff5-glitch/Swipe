@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Interactive Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #e0e0e0;
+        }
+
+        /* Animated background particles */
+        .background-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(100, 200, 255, 0.5);
+            border-radius: 50%;
+            animation: float 20s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) translateX(0);
+                opacity: 0.3;
+            }
+            50% {
+                transform: translateY(-100px) translateX(50px);
+                opacity: 0.8;
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            margin-bottom: 80px;
+            perspective: 1000px;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            background: linear-gradient(45deg, #64c8ff, #a78bfa, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInDown 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: #a0aec0;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 3D Rotating Cards */
+        .cards-section {
+            margin-bottom: 80px;
+        }
+
+        .cards-section h2 {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #e0e0e0;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            padding: 0 20px;
+        }
+
+        .card {
+            perspective: 1000px;
+            height: 400px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card:hover .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.4);
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            transform: rotateY(180deg);
+            box-shadow: 0 20px 60px rgba(245, 87, 108, 0.4);
+        }
+
+        /* Swipeable Carousel */
+        .carousel-section {
+            margin-bottom: 80px;
+        }
+
+        .carousel-section h2 {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 2.5rem;
+            font-weight: 300;
+            color: #e0e0e0;
+        }
+
+        .carousel-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .carousel-wrapper {
+            display: flex;
+            transition: transform 0.5s ease;
+        }
+
+        .carousel-item {
+            min-width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .carousel-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1));
+            pointer-events: none;
+        }
+
+        .carousel-item:nth-child(1) {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .carousel-item:nth-child(2) {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .carousel-item:nth-child(3) {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .carousel-item:nth-child(4) {
+            background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+
+        .carousel-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .carousel-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid white;
+        }
+
+        .carousel-dot.active {
+            background: white;
+            transform: scale(1.3);
+        }
+
+        /* 3D Rotating Box */
+        .rotation-section {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 80px;
+        }
+
+        .rotating-box {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate3d 10s infinite linear;
+        }
+
+        .box-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            opacity: 0.9;
+            border: 3px solid rgba(100, 200, 255, 0.5);
+            border-radius: 10px;
+        }
+
+        .box-front {
+            background: rgba(100, 200, 255, 0.2);
+            color: #64c8ff;
+            transform: rotateY(0deg) translateZ(100px);
+        }
+
+        .box-back {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+            transform: rotateY(180deg) translateZ(100px);
+        }
+
+        .box-right {
+            background: rgba(165, 139, 250, 0.2);
+            color: #a58bfa;
+            transform: rotateY(90deg) translateZ(100px);
+        }
+
+        .box-left {
+            background: rgba(236, 72, 153, 0.2);
+            color: #ec4899;
+            transform: rotateY(-90deg) translateZ(100px);
+        }
+
+        .box-top {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22c55e;
+            transform: rotateX(90deg) translateZ(100px);
+        }
+
+        .box-bottom {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            transform: rotateX(-90deg) translateZ(100px);
+        }
+
+        @keyframes rotate3d {
+            from {
+                transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg);
+            }
+            to {
+                transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg);
+            }
+        }
+
+        /* Floating Elements */
+        .floating-item {
+            position: fixed;
+            font-size: 3rem;
+            opacity: 0.1;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Scroll Animation Classes */
+        .scroll-hidden {
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .scroll-visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease;
+        }
+
+        .scroll-left {
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        .scroll-left.visible {
+            opacity: 1;
+            transform: translateX(0);
+            transition: all 0.8s ease 0.2s;
+        }
+
+        .scroll-right {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+
+        .scroll-right.visible {
+            opacity: 1;
+            transform: translateX(0);
+            transition: all 0.8s ease 0.2s;
+        }
+
+        .scale-in {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+
+        .scale-in.visible {
+            opacity: 1;
+            transform: scale(1);
+            transition: all 0.8s ease;
+        }
+
+        .stagger-1 { transition-delay: 0s; }
+        .stagger-2 { transition-delay: 0.2s; }
+        .stagger-3 { transition-delay: 0.4s; }
+
+        /* Parallax effect */
+        .parallax {
+            position: relative;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .carousel-item {
+                height: 300px;
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Particles -->
+    <div class="background-particles" id="particles"></div>
+
+    <!-- Floating Elements -->
+    <div class="floating-item" style="top: 10%; left: 5%;">✨</div>
+    <div class="floating-item" style="top: 30%; right: 10%;">🌀</div>
+    <div class="floating-item" style="bottom: 20%; left: 15%;">💫</div>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1 class="scroll-hidden">3D Interactive</h1>
+            <p class="scroll-hidden">Swipe, rotate, and explore in a new dimension ✨</p>
+        </section>
+
+        <!-- 3D Rotating Cards -->
+        <section class="cards-section parallax">
+            <h2 class="scroll-hidden">Flip the Cards</h2>
+            <div class="cards-grid">
+                <div class="card scroll-hidden stagger-1">
+                    <div class="card-inner">
+                        <div class="card-face card-front">Design</div>
+                        <div class="card-face card-back">Beautiful UI</div>
+                    </div>
+                </div>
+                <div class="card scroll-hidden stagger-2">
+                    <div class="card-inner">
+                        <div class="card-face card-front">Animate</div>
+                        <div class="card-face card-back">Smooth Motion</div>
+                    </div>
+                </div>
+                <div class="card scroll-hidden stagger-3">
+                    <div class="card-inner">
+                        <div class="card-face card-front">Interact</div>
+                        <div class="card-face card-back">3D Effects</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3D Rotating Box -->
+        <section class="rotation-section parallax">
+            <div class="rotating-box scale-in">
+                <div class="box-face box-front">Front</div>
+                <div class="box-face box-back">Back</div>
+                <div class="box-face box-right">Right</div>
+                <div class="box-face box-left">Left</div>
+                <div class="box-face box-top">Top</div>
+                <div class="box-face box-bottom">Bottom</div>
+            </div>
+        </section>
+
+        <!-- Swipeable Carousel -->
+        <section class="carousel-section parallax">
+            <h2 class="scroll-hidden">Swipe the Carousel</h2>
+            <div class="carousel-container" id="carousel">
+                <div class="carousel-wrapper" id="carouselWrapper">
+                    <div class="carousel-item">Slide 1</div>
+                    <div class="carousel-item">Slide 2</div>
+                    <div class="carousel-item">Slide 3</div>
+                    <div class="carousel-item">Slide 4</div>
+                </div>
+                <div class="carousel-controls" id="carouselDots"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Generate random particles
+        function generateParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 20 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Scroll Animation Observer
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.remove('scroll-hidden', 'scroll-left', 'scroll-right', 'scale-in');
+                    entry.target.classList.add('scroll-visible', 'visible');
+                    // Stop observing once animated
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // Observe all scroll animation elements
+        document.querySelectorAll('.scroll-hidden, .scroll-left, .scroll-right, .scale-in').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Parallax scroll effect
+        window.addEventListener('scroll', () => {
+            const parallaxElements = document.querySelectorAll('.parallax');
+            parallaxElements.forEach(element => {
+                const scrollPosition = window.pageYOffset;
+                const elementOffset = element.offsetTop;
+                const distance = scrollPosition - elementOffset;
+                
+                if (distance > -window.innerHeight && distance < window.innerHeight) {
+                    element.style.transform = `translateY(${distance * 0.5}px)`;
+                }
+            });
+        });
+
+        // Carousel functionality
+        let currentSlide = 0;
+        const carousel = document.getElementById('carouselWrapper');
+        const carouselDots = document.getElementById('carouselDots');
+        const totalSlides = document.querySelectorAll('.carousel-item').length;
+
+        // Create dots
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+            dot.addEventListener('click', () => goToSlide(i));
+            carouselDots.appendChild(dot);
+        }
+
+        function updateCarousel() {
+            carousel.style.transform = `translateX(-${currentSlide * 100}%)`;
+            document.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+                dot.classList.toggle('active', i === currentSlide);
+            });
+        }
+
+        function goToSlide(n) {
+            currentSlide = n;
+            updateCarousel();
+        }
+
+        function nextSlide() {
+            currentSlide = (currentSlide + 1) % totalSlides;
+            updateCarousel();
+        }
+
+        function prevSlide() {
+            currentSlide = (currentSlide - 1 + totalSlides) % totalSlides;
+            updateCarousel();
+        }
+
+        // Touch/swipe functionality
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.getElementById('carousel').addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.getElementById('carousel').addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        // Mouse swipe support
+        let mouseDown = false;
+        document.getElementById('carousel').addEventListener('mousedown', (e) => {
+            mouseDown = true;
+            touchStartX = e.clientX;
+        });
+
+        document.getElementById('carousel').addEventListener('mouseup', (e) => {
+            if (mouseDown) {
+                touchEndX = e.clientX;
+                handleSwipe();
+            }
+            mouseDown = false;
+        });
+
+        function handleSwipe() {
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        }
+
+        // Auto-advance carousel
+        setInterval(() => {
+            nextSlide();
+        }, 5000);
+
+        // Initialize
+        generateParticles();
+    </script>
+</body>
+</html>
